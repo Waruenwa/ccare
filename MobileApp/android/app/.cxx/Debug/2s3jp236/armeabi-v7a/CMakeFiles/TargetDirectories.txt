@@ -1,0 +1,2 @@
+C:/Users/waruen.w/Desktop/api_digitalcard/api_mobile/MobileApp/android/app/.cxx/Debug/2s3jp236/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/waruen.w/Desktop/api_digitalcard/api_mobile/MobileApp/android/app/.cxx/Debug/2s3jp236/armeabi-v7a/CMakeFiles/rebuild_cache.dir

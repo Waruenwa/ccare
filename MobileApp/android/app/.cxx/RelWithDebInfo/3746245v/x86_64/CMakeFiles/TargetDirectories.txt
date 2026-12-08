@@ -1,0 +1,2 @@
+/Users/phanyasujaree/Desktop/MobileApp/android/app/.cxx/RelWithDebInfo/3746245v/x86_64/CMakeFiles/edit_cache.dir
+/Users/phanyasujaree/Desktop/MobileApp/android/app/.cxx/RelWithDebInfo/3746245v/x86_64/CMakeFiles/rebuild_cache.dir

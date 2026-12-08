@@ -1,0 +1,42 @@
+// buildscript {
+//     ext.kotlin_version = '1.9.22'
+//     repositories {
+//         google()
+//         mavenCentral()
+//     }
+
+//     dependencies {
+//         classpath 'com.android.tools.build:gradle:8.1.0'
+      
+//         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        
+//         classpath 'com.google.gms:google-services:4.3.8'
+//     }
+// }
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    if (project.name == 'file_picker') {
+        project.plugins.withId('com.android.library') {
+            // file_picker 8.x pins API 34; its lifecycle dependency requires API 36.
+            project.extensions.getByName('androidComponents').finalizeDsl { androidDsl ->
+                androidDsl.compileSdk = 36
+            }
+        }
+    }
+}
+subprojects {
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

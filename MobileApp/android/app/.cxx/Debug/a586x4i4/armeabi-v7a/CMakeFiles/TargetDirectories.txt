@@ -1,0 +1,2 @@
+/Users/phanyasujaree/Desktop/MobileApp/android/app/.cxx/Debug/a586x4i4/armeabi-v7a/CMakeFiles/rebuild_cache.dir
+/Users/phanyasujaree/Desktop/MobileApp/android/app/.cxx/Debug/a586x4i4/armeabi-v7a/CMakeFiles/edit_cache.dir

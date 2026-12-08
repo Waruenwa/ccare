@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- ปิดการใช้งาน cleartext (HTTP) traffic เพื่อความปลอดภัย -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    
+    <!-- Domain-specific config สำหรับ API Server -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">cfasia.co.th</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

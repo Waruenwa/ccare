@@ -1,0 +1,2 @@
+C:/Users/waruen.w/Desktop/api_mobile/MobileApp/android/app/.cxx/Debug/4a65d664/x86/CMakeFiles/edit_cache.dir
+C:/Users/waruen.w/Desktop/api_mobile/MobileApp/android/app/.cxx/Debug/4a65d664/x86/CMakeFiles/rebuild_cache.dir
