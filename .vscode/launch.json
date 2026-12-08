@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ARMA Local (USB phone)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/MobileApp",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "preLaunchTask": "ARMA: USB local ports",
+      "toolArgs": [
+        "--dart-define=CHAT_BASE_URL=http://127.0.0.1:5700/"
+      ]
+    },
+    {
+      "name": "ARMA Local (Android Emulator)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/MobileApp",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=CHAT_BASE_URL=http://10.0.2.2:5700/"
+      ]
+    }
+  ]
+}

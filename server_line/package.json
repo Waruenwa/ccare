@@ -1,0 +1,18 @@
+{
+  "name": "server_line",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Customer-facing real LINE API on port 4001.",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "node src/app.js",
+    "start": "node src/app.js",
+    "test": "node --test"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "mongodb": "^7.5.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.3"
+  }
+}

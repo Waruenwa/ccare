@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ARMA: USB local ports",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/MobileApp/scripts/connect-local-android.ps1"],
+      "problemMatcher": []
+    }
+  ]
+}

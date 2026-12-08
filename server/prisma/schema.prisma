@@ -1,0 +1,277 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model LineContact {
+  id                BigInt           @id @default(autoincrement()) @map("id")
+  lineUserId        String           @unique @map("line_user_id") @db.NVarChar(100)
+  customerProfileId BigInt?          @map("customer_profile_id")
+  displayName       String?          @map("display_name") @db.NVarChar(255)
+  pictureUrl        String?          @map("picture_url") @db.NVarChar(1000)
+  isVerified        Boolean          @default(false) @map("is_verified")
+  citizenIdLast4    String?          @map("citizen_id_last4") @db.NVarChar(4)
+  phoneLast4        String?          @map("phone_last4") @db.NVarChar(4)
+  verifiedAt        DateTime?        @map("verified_at") @db.DateTime2
+  createdAt         DateTime         @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime         @updatedAt @map("updated_at") @db.DateTime2
+  conversations     Conversation[]
+  customerProfile   CustomerProfile? @relation(fields: [customerProfileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([customerProfileId], map: "idx_line_contacts_customer_profile_id")
+  @@map("line_contacts")
+}
+
+model CustomerProfile {
+  id           BigInt              @id @default(autoincrement()) @map("id")
+  customerCode String?             @unique @map("customer_code") @db.NVarChar(50)
+  citizenId    String              @unique @map("citizen_id") @db.NVarChar(13)
+  firstName    String              @map("first_name") @db.NVarChar(100)
+  lastName     String              @map("last_name") @db.NVarChar(100)
+  phoneNumber  String              @map("phone_number") @db.NVarChar(20)
+  email        String?             @map("email") @db.NVarChar(255)
+  companyName  String?             @map("company_name") @db.NVarChar(255)
+  address      String?             @map("address") @db.NVarChar(Max)
+  age          Int?                @map("age")
+  occupation   String?             @map("occupation") @db.NVarChar(255)
+  status       String              @default("ACTIVE") @map("status") @db.NVarChar(30)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.DateTime2
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.DateTime2
+  contracts    CustomerContract[]
+  guarantors   CustomerGuarantor[]
+  lineContacts LineContact[]
+  payments     CustomerPayment[]
+  contactLogs  CustomerContactLog[]
+  vehicles     CustomerVehicle[]
+
+  @@index([citizenId, phoneNumber], map: "idx_customer_profiles_citizen_phone")
+  @@map("customer_profiles")
+}
+
+model CustomerContract {
+  id                BigInt              @id @default(autoincrement()) @map("id")
+  customerProfileId BigInt              @map("customer_profile_id")
+  contractNumber    String              @map("contract_number") @db.NVarChar(100)
+  productName       String?             @map("product_name") @db.NVarChar(255)
+  companyName       String?             @map("company_name") @db.NVarChar(255)
+  status            String?             @map("status") @db.NVarChar(50)
+  startDate         DateTime?           @map("start_date") @db.Date
+  installmentCurrent Int?               @map("installment_current")
+  installmentTotal  Int?                @map("installment_total")
+  outstandingBalance Decimal?           @map("outstanding_balance") @db.Decimal(18, 2)
+  overdueAmount     Decimal?            @map("overdue_amount") @db.Decimal(18, 2)
+  daysPastDue       Int?                @map("days_past_due")
+  nextDueDate       DateTime?           @map("next_due_date") @db.Date
+  riskLevel         String?             @map("risk_level") @db.NVarChar(30)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.DateTime2
+  customerProfile   CustomerProfile     @relation(fields: [customerProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  guarantors        CustomerGuarantor[]
+  payments          CustomerPayment[]
+  contactLogs       CustomerContactLog[]
+  vehicles          CustomerVehicle[]
+
+  @@unique([customerProfileId, contractNumber], map: "UQ_customer_contracts_profile_contract")
+  @@index([customerProfileId], map: "idx_customer_contracts_customer_profile_id")
+  @@index([contractNumber], map: "idx_customer_contracts_contract_number")
+  @@map("customer_contracts")
+}
+
+model CustomerGuarantor {
+  id                BigInt            @id @default(autoincrement()) @map("id")
+  customerProfileId BigInt            @map("customer_profile_id")
+  contractId        BigInt?           @map("contract_id")
+  fullName          String            @map("full_name") @db.NVarChar(255)
+  citizenId         String?           @map("citizen_id") @db.NVarChar(13)
+  phoneNumber       String?           @map("phone_number") @db.NVarChar(20)
+  relationship      String?           @map("relationship") @db.NVarChar(100)
+  age               Int?              @map("age")
+  address           String?           @map("address") @db.NVarChar(Max)
+  companyName       String?           @map("company_name") @db.NVarChar(255)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.DateTime2
+  contract          CustomerContract? @relation(fields: [contractId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerProfile   CustomerProfile   @relation(fields: [customerProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([customerProfileId], map: "idx_customer_guarantors_customer_profile_id")
+  @@index([contractId], map: "idx_customer_guarantors_contract_id")
+  @@map("customer_guarantors")
+}
+
+model CustomerVehicle {
+  id                BigInt            @id @default(autoincrement()) @map("id")
+  customerProfileId BigInt            @map("customer_profile_id")
+  contractId        BigInt?           @map("contract_id")
+  registrationNo    String            @map("registration_no") @db.NVarChar(50)
+  province          String?           @map("province") @db.NVarChar(100)
+  brand             String?           @map("brand") @db.NVarChar(100)
+  model             String?           @map("model") @db.NVarChar(100)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.DateTime2
+  contract          CustomerContract? @relation(fields: [contractId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerProfile   CustomerProfile   @relation(fields: [customerProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([registrationNo], map: "idx_customer_vehicles_registration_no")
+  @@index([customerProfileId], map: "idx_customer_vehicles_customer_profile_id")
+  @@index([contractId], map: "idx_customer_vehicles_contract_id")
+  @@map("customer_vehicles")
+}
+
+model CustomerPayment {
+  id                BigInt            @id @default(autoincrement()) @map("id")
+  customerProfileId BigInt            @map("customer_profile_id")
+  contractId        BigInt?           @map("contract_id")
+  paymentDate       DateTime          @map("payment_date") @db.Date
+  amount            Decimal           @map("amount") @db.Decimal(18, 2)
+  channel           String?           @map("channel") @db.NVarChar(100)
+  receiptNumber     String?           @map("receipt_number") @db.NVarChar(100)
+  status            String?           @map("status") @db.NVarChar(50)
+  remainingBalance  Decimal?          @map("remaining_balance") @db.Decimal(18, 2)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.DateTime2
+  contract          CustomerContract? @relation(fields: [contractId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerProfile   CustomerProfile   @relation(fields: [customerProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([customerProfileId, paymentDate(sort: Desc)], map: "idx_customer_payments_profile_date")
+  @@index([contractId], map: "idx_customer_payments_contract_id")
+  @@map("customer_payments")
+}
+
+model CustomerContactLog {
+  id                BigInt            @id @default(autoincrement()) @map("id")
+  customerProfileId BigInt            @map("customer_profile_id")
+  contractId        BigInt?           @map("contract_id")
+  contactedAt       DateTime          @map("contacted_at") @db.DateTime2
+  contactedBy       String?           @map("contacted_by") @db.NVarChar(255)
+  channel           String?           @map("channel") @db.NVarChar(50)
+  result            String?           @map("result") @db.NVarChar(100)
+  detail            String?           @map("detail") @db.NVarChar(1000)
+  promiseToPayDate  DateTime?         @map("promise_to_pay_date") @db.Date
+  createdAt         DateTime          @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.DateTime2
+  contract          CustomerContract? @relation(fields: [contractId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerProfile   CustomerProfile   @relation(fields: [customerProfileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([customerProfileId, contactedAt(sort: Desc)], map: "idx_customer_contact_logs_profile_date")
+  @@index([contractId], map: "idx_customer_contact_logs_contract_id")
+  @@map("customer_contact_logs")
+}
+
+model Conversation {
+  id               BigInt      @id @default(autoincrement()) @map("id")
+  caseNumber       String?     @map("case_number") @db.NVarChar(50)
+  channel          String      @default("LINE") @map("channel") @db.NVarChar(30)
+  lineContactId    BigInt      @map("line_contact_id")
+  topic            String?     @map("topic") @db.NVarChar(255)
+  status           String      @default("OPEN") @map("status") @db.NVarChar(30)
+  conversationMode String      @default("AI") @map("conversation_mode") @db.NVarChar(20)
+  assignedUserId   String?     @map("assigned_user_id") @db.NVarChar(100)
+  assignedUserName String?     @map("assigned_user_name") @db.NVarChar(255)
+  assignedAt       DateTime?   @map("assigned_at") @db.DateTime2
+  collectorUserId  String?     @map("collector_user_id") @db.NVarChar(100)
+  collectorUserName String?    @map("collector_user_name") @db.NVarChar(255)
+  collectorStatus  String?     @map("collector_status") @db.NVarChar(30)
+  collectorNote    String?     @map("collector_note") @db.NVarChar(1000)
+  collectorResult  String?     @map("collector_result") @db.NVarChar(1000)
+  collectorAssignedAt DateTime? @map("collector_assigned_at") @db.DateTime2
+  collectorCompletedAt DateTime? @map("collector_completed_at") @db.DateTime2
+  satisfactionRating Int?      @map("satisfaction_rating")
+  satisfactionComment String?  @map("satisfaction_comment") @db.NVarChar(1000)
+  satisfactionRatedAt DateTime? @map("satisfaction_rated_at") @db.DateTime2
+  lastMessageAt    DateTime    @default(now()) @map("last_message_at") @db.DateTime2
+  createdAt        DateTime    @default(now()) @map("created_at") @db.DateTime2
+  closedAt         DateTime?   @map("closed_at") @db.DateTime2
+  lineContact      LineContact @relation(fields: [lineContactId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  messages         Message[]
+
+  @@index([lineContactId, status], map: "idx_conversations_line_contact_status")
+  @@index([caseNumber], map: "idx_conversations_case_number")
+  @@index([collectorUserId, collectorStatus], map: "idx_conversations_collector_work")
+  @@index([lastMessageAt(sort: Desc)], map: "idx_conversations_last_message_at")
+  @@map("conversations")
+}
+
+model Message {
+  id             BigInt       @id @default(autoincrement()) @map("id")
+  conversationId BigInt       @map("conversation_id")
+  direction      String       @map("direction") @db.NVarChar(20)
+  senderType     String       @map("sender_type") @db.NVarChar(20)
+  body           String       @map("body") @db.NVarChar(Max)
+  lineMessageId  String?      @map("line_message_id") @db.NVarChar(100)
+  lineEventId    String?      @map("line_event_id") @db.NVarChar(100)
+  sentByUserId   String?      @map("sent_by_user_id") @db.NVarChar(100)
+  sentByUserName String?      @map("sent_by_user_name") @db.NVarChar(255)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.DateTime2
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([conversationId, createdAt], map: "idx_messages_conversation_created_at")
+  @@index([lineMessageId], map: "idx_messages_line_message_id")
+  @@index([lineEventId], map: "idx_messages_line_event_id")
+  @@map("messages")
+}
+
+model ShiftTemplate {
+  id                BigInt             @id @default(autoincrement()) @map("id")
+  code              String             @unique @map("code") @db.NVarChar(50)
+  name              String             @map("name") @db.NVarChar(100)
+  startTime         String?            @map("start_time") @db.NVarChar(5)
+  endTime           String?            @map("end_time") @db.NVarChar(5)
+  color             String             @map("color") @db.NVarChar(30)
+  canReceiveWork    Boolean            @default(false) @map("can_receive_work")
+  isActive          Boolean            @default(true) @map("is_active")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.DateTime2
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.DateTime2
+  employeeSchedules EmployeeSchedule[]
+
+  @@map("shift_templates")
+}
+
+model EmployeeSchedule {
+  id                       BigInt             @id @default(autoincrement()) @map("id")
+  employeeIdentifier       String             @map("employee_identifier") @db.NVarChar(100)
+  shiftTemplateId          BigInt             @map("shift_template_id")
+  scheduleDate             DateTime           @map("schedule_date") @db.Date
+  startTime                String?            @map("start_time") @db.NVarChar(5)
+  endTime                  String?            @map("end_time") @db.NVarChar(5)
+  note                     String?            @map("note") @db.NVarChar(1000)
+  replacementForScheduleId BigInt?            @map("replacement_for_schedule_id")
+  createdBy                String             @map("created_by") @db.NVarChar(100)
+  updatedBy                String?            @map("updated_by") @db.NVarChar(100)
+  createdAt                DateTime           @default(now()) @map("created_at") @db.DateTime2
+  updatedAt                DateTime           @updatedAt @map("updated_at") @db.DateTime2
+  shiftTemplate            ShiftTemplate      @relation(fields: [shiftTemplateId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacementForSchedule   EmployeeSchedule?  @relation("ScheduleReplacement", fields: [replacementForScheduleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacementSchedules     EmployeeSchedule[] @relation("ScheduleReplacement")
+
+  @@unique([employeeIdentifier, scheduleDate], map: "UQ_employee_schedules_employee_date")
+  @@index([employeeIdentifier], map: "idx_employee_schedules_employee")
+  @@index([scheduleDate], map: "idx_employee_schedules_date")
+  @@index([replacementForScheduleId], map: "idx_employee_schedules_replacement_for")
+  @@map("employee_schedules")
+}
+
+model EmployeeAvailability {
+  id                 BigInt   @id @default(autoincrement()) @map("id")
+  employeeIdentifier String   @unique @map("employee_identifier") @db.NVarChar(100)
+  status             String   @map("status") @db.NVarChar(20)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.DateTime2
+
+  @@map("employee_availability")
+}
+
+model ScheduleWeek {
+  id            BigInt    @id @default(autoincrement()) @map("id")
+  weekStartDate DateTime  @unique @map("week_start_date") @db.Date
+  status        String    @default("DRAFT") @map("status") @db.NVarChar(20)
+  approvedBy    String?   @map("approved_by") @db.NVarChar(100)
+  approvedAt    DateTime? @map("approved_at") @db.DateTime2
+  lockedBy      String?   @map("locked_by") @db.NVarChar(100)
+  lockedAt      DateTime? @map("locked_at") @db.DateTime2
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime2
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime2
+
+  @@map("schedule_weeks")
+}

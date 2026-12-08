@@ -1,0 +1,13 @@
+{
+  "name": "client_line",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Customer-facing LINE mock UI.",
+  "main": "server.js",
+  "scripts": {
+    "build": "node --check server.js && node --check public/app.js",
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "type": "commonjs"
+}

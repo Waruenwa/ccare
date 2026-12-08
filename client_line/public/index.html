@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ยืนยันตัวตน LINE</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <header class="hero">
+          <div class="heroIcon" aria-hidden="true">LINE</div>
+          <div>
+            <h1>ยืนยันตัวตน LINE</h1>
+            <p>กรอกข้อมูลแล้วกดส่ง ระบบจะเชื่อมต่อ LINE ให้อัตโนมัติ</p>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="state loadingState" id="loadingState" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p>กำลังตรวจสอบข้อมูล LINE</p>
+          </div>
+
+          <section class="profileBox" id="profilePanel" hidden>
+            <img id="profileImage" alt="" hidden />
+            <div>
+              <strong id="profileName">LINE User</strong>
+              <p id="profileSubtext">เชื่อมต่อ LINE แล้ว</p>
+            </div>
+            <span class="shield" aria-hidden="true">✓</span>
+          </section>
+
+          <div class="alert" id="messagePanel" hidden>
+            <strong id="lastAction">พร้อมใช้งาน</strong>
+            <span id="resultOutput"></span>
+          </div>
+
+          <form id="registerForm" class="form">
+            <label>
+              <span>เลขบัตรประชาชน</span>
+              <input
+                id="citizenId"
+                name="citizenId"
+                inputmode="numeric"
+                maxlength="13"
+                autocomplete="off"
+                placeholder="กรอกเลข 13 หลัก"
+              />
+            </label>
+
+            <label>
+              <span>ชื่อ-นามสกุล</span>
+              <input
+                id="fullName"
+                name="fullName"
+                autocomplete="name"
+                placeholder="กรอกชื่อและนามสกุล"
+              />
+            </label>
+
+            <label>
+              <span>เบอร์โทรศัพท์</span>
+              <input
+                id="phoneNumber"
+                name="phoneNumber"
+                inputmode="tel"
+                maxlength="10"
+                autocomplete="tel"
+                placeholder="เช่น 0812345678"
+              />
+            </label>
+
+            <button type="submit" id="submitButton">
+              <span class="buttonIcon" aria-hidden="true">✓</span>
+              ส่งข้อมูล
+            </button>
+
+            <p class="note" id="healthStatus">
+              หลังจากกดส่ง ระบบจะเปิด LINE เพื่อยืนยันบัญชี แล้วกลับมาลงทะเบียนให้อัตโนมัติ
+            </p>
+          </form>
+
+          <section class="successState" id="successState" hidden>
+            <div class="successIcon" aria-hidden="true">✓</div>
+            <h2>ลงทะเบียนสำเร็จ</h2>
+            <p>กลับไปที่ LINE แล้วเลือกเมนูติดต่อเจ้าหน้าที่ได้เลย</p>
+            <a class="lineButton" href="https://line.me/R/">กลับไปหน้าแชท LINE</a>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <script src="/config.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
